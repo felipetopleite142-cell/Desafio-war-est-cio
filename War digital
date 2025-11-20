@@ -1,0 +1,83 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+typedef struct {
+    char nome[20];
+    int dono;     // 0 ou 1 (jogadores)
+    int exercitos;
+} Territorio;
+
+int atacar(Territorio *atacante, Territorio *defensor) {
+    int dadoAtq = rand() % 6 + 1;
+    int dadoDef = rand() % 6 + 1;
+
+    printf("\nAtaque! %s (%d exércitos) vs %s (%d exércitos)\n",
+           atacante->nome, atacante->exercitos,
+           defensor->nome, defensor->exercitos);
+    printf("Dado Atacante: %d | Dado Defensor: %d\n", dadoAtq, dadoDef);
+
+    if (dadoAtq > dadoDef) {
+        defensor->exercitos--;
+        printf("Defensor perdeu 1 exército!\n");
+        if (defensor->exercitos == 0) {
+            defensor->dono = atacante->dono;
+            defensor->exercitos = 1;
+            atacante->exercitos--;
+            printf("Território conquistado!\n");
+        }
+        return 1;
+    } else {
+        atacante->exercitos--;
+        printf("Atacante perdeu 1 exército!\n");
+        return 0;
+    }
+}
+
+int main() {
+    srand(time(NULL));
+
+    // Mapa simples
+    Territorio mapa[3] = {
+        {"Brasil", 0, 3},
+        {"Argentina", 1, 3},
+        {"Chile", 1, 2}
+    };
+
+    int jogador = 0;
+
+    while (1) {
+        printf("\n----- Vez do Jogador %d -----\n", jogador);
+        for (int i = 0; i < 3; i++) {
+            printf("%d. %s | Dono: %d | Exércitos: %d\n",
+                   i, mapa[i].nome, mapa[i].dono, mapa[i].exercitos);
+        }
+
+        int a, d;
+        printf("\nEscolha território para atacar (ou -1 para sair): ");
+        scanf("%d", &a);
+        if (a == -1) break;
+
+        printf("Escolha território inimigo adjacente: ");
+        scanf("%d", &d);
+
+        if (mapa[a].dono != jogador) {
+            printf("Esse território não é seu!\n");
+            continue;
+        }
+        if (mapa[a].exercitos < 2) {
+            printf("Você precisa de pelo menos 2 exércitos para atacar.\n");
+            continue;
+        }
+        if (mapa[d].dono == jogador) {
+            printf("Esse território já é seu.\n");
+            continue;
+        }
+
+        atacar(&mapa[a], &mapa[d]);
+
+        jogador = 1 - jogador; // alterna jogador
+    }
+
+    return 0;
+}
